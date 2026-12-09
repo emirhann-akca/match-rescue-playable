@@ -101,7 +101,7 @@ function T(c,r,y){return {c:c,dy:y==null?r:y,vy:0,sw:null,pop:0,sq:0,nud:null};}
 function rnd(){return Math.floor(Math.random()*5);}
 function newGame(){
   grid=[];for(var r=0;r<ROWS;r++){grid.push([]);for(var c=0;c<COLS;c++){var v=PRESET[r][c];grid[r].push(v<0?{rock:1,dy:r,vy:0,sq:0}:T(v,r));}}
-  spawnQ=SPAWN.map(function(q){return q.slice();});queued=null;
+  spawnQ=SPAWN.map(function(q){return q.slice();});queued=null;firstTouch=false;
   phase='idle';phTime=0;state='play';prog=P0;surge=0;moves=0;combo=0;lastInput=performance.now();rockFall=null;cool=0;endAt=0;endShown=false;flash=0;shake=0;banner=null;sel=null;drag=null;parts=[];
   track('gameStart');}
 function at(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS?grid[r][c]:null;}
@@ -137,7 +137,7 @@ function popCells(m){var rr=rockRow(),hit=false;
   m.forEach(function(p){var t=grid[p[0]][p[1]];t.pop=0.001;var cx=BX+p[1]*CELL+CELL/2,cy=BY+p[0]*CELL+CELL/2;
     for(var i=0;i<7;i++){var a=Math.random()*7,v=90+Math.random()*160;parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:0.55,m:0.55,s:3+Math.random()*3,c:PAL[t.c][0],k:'shard',r:a});}
     parts.push({x:cx,y:cy,l:0.3,m:0.3,s:CELL*0.5,c:'#ffffff',k:'ring'});
-    if(p[1]===RC&&p[0]>rr)hit=true;});
+    if(rr>=0&&p[1]===RC&&p[0]>rr)hit=true;});
   sfx('pop',combo);if(hit)track('rockProgress',{row:rr});}
 function trySwap(a,b){if(state!=='play')return;if(phase!=='idle'){queued=[a,b];return;}
   var A=grid[a[0]][a[1]],B=grid[b[0]][b[1]];if(!A||!B||A.rock||B.rock){nudge(a,b);return;}
